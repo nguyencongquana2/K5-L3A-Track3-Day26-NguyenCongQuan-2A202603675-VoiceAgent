@@ -54,6 +54,7 @@ class AgentConfig:
     llm_provider: str = "openai"
     llm_model: str = ""
     llm_base_url: str = ""
+    llm_api_key: str = field(default="", repr=False)
     llm_temperature: float = 0.3
     llm_max_tokens: int = 300
 
@@ -107,6 +108,14 @@ class AgentConfig:
             errors.append("TTS_VOICE với cartesia phải là voice id dạng UUID")
 
         for provider in sorted(self.required_providers()):
+            if (
+                provider == "openai"
+                and self.llm_provider == "openai"
+                and self.stt_provider != "openai"
+                and self.tts_provider != "openai"
+                and self.llm_api_key.strip() not in PLACEHOLDER_KEYS
+            ):
+                continue
             env_name = API_KEY_ENV.get(provider)
             if env_name and self.api_key(provider).strip() in PLACEHOLDER_KEYS:
                 errors.append(f"Thiếu {env_name} (provider '{provider}' đang được dùng)")
@@ -162,6 +171,7 @@ def load_config(env: Mapping[str, str] | None = None) -> AgentConfig:
         llm_provider=get("LLM_PROVIDER", "openai").lower() or "openai",
         llm_model=get("LLM_MODEL"),
         llm_base_url=get("LLM_BASE_URL"),
+        llm_api_key=get("LLM_API_KEY"),
         llm_temperature=_parse(errors, "LLM_TEMPERATURE", get("LLM_TEMPERATURE", "0.3"), float),
         llm_max_tokens=_parse(errors, "LLM_MAX_TOKENS", get("LLM_MAX_TOKENS", "300"), int),
         stt_provider=get("STT_PROVIDER", "openai").lower() or "openai",

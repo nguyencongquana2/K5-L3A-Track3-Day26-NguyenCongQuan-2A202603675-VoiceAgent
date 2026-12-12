@@ -57,6 +57,20 @@ def test_openai_compatible_base_url(base_env):
     assert "localhost:11434" in str(llm._client.base_url)
 
 
+def test_openai_compatible_uses_dedicated_llm_api_key(base_env):
+    cfg = load_config(
+        {
+            **base_env,
+            "LLM_BASE_URL": "https://api.deepseek.com/v1",
+            "LLM_MODEL": "deepseek-chat",
+            "LLM_API_KEY": "sk-deepseek-test",
+        }
+    )
+    llm = build_llm(cfg, "x")
+    assert "api.deepseek.com" in str(llm._client.base_url)
+    assert llm._client.api_key == "sk-deepseek-test"
+
+
 def test_tool_registers_on_llm(base_env):
     from voice_agent.knowledge import KnowledgeBase
 

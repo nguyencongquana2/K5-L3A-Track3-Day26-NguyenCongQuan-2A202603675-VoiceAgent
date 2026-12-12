@@ -56,12 +56,13 @@ def ping_provider(cfg, provider: str) -> tuple[bool, str]:
     """Gọi một API rẻ (liệt kê model) để xác nhận key dùng được. Không tốn token."""
     import httpx
 
-    key = cfg.api_key(provider)
+    use_custom_llm = bool(cfg.llm_base_url and provider == cfg.llm_provider)
+    key = cfg.llm_api_key if use_custom_llm and cfg.llm_api_key else cfg.api_key(provider)
     requests = {
         "openai": (
             (
                 cfg.llm_base_url.rstrip("/")
-                if cfg.llm_base_url and provider == cfg.llm_provider
+                if use_custom_llm
                 else "https://api.openai.com/v1"
             )
             + "/models",

@@ -56,7 +56,10 @@ def build_llm(cfg: AgentConfig, system_instruction: str):
         from pipecat.services.openai.llm import OpenAILLMService
 
         return OpenAILLMService(
-            **_drop_empty(api_key=cfg.api_key("openai"), base_url=cfg.llm_base_url),
+            **_drop_empty(
+                api_key=cfg.llm_api_key or cfg.api_key("openai"),
+                base_url=cfg.llm_base_url,
+            ),
             settings=OpenAILLMService.Settings(**common),
         )
     if cfg.llm_provider == "anthropic":
